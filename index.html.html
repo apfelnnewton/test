@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Past Tense Tug of War</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --t1:#ff527e; --t1-deep:#e6315f; --t1-soft:#ffe1e9;
+    --t2:#4aa0ff; --t2-deep:#2576e6; --t2-soft:#d9ecff;
+    --cream:#fff7ef; --ink:#3a2b3a; --candy:#ffd23f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;font-family:'Nunito',sans-serif;}
+  body{background:var(--cream);display:flex;flex-direction:column;user-select:none;}
+  .hidden{display:none !important;}
+
+  /* ============ SETUP ============ */
+  .setup{
+    position:fixed;inset:0;z-index:40;overflow:auto;
+    background:
+      radial-gradient(circle at 12% 8%,#ffd9e6,transparent 42%),
+      radial-gradient(circle at 90% 92%,#cfe4ff,transparent 42%),
+      radial-gradient(circle at 88% 6%,#fff0c9,transparent 30%),
+      var(--cream);
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;
+  }
+  .panel{
+    width:min(440px,100%);
+    background:rgba(255,255,255,.62);backdrop-filter:blur(14px);
+    border:2px solid rgba(255,255,255,.8);
+    border-radius:32px;padding:clamp(22px,4vw,34px);
+    box-shadow:0 24px 60px rgba(180,120,140,.22),inset 0 2px 6px rgba(255,255,255,.7);
+    display:flex;flex-direction:column;gap:clamp(16px,2.6vh,24px);
+  }
+  .brand{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:2px;}
+  .candy-logo{width:46px;height:46px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,#fff 0 14%,#ffd23f 38%,#ff9f1c 100%);
+    box-shadow:0 6px 14px rgba(255,140,20,.45),inset 0 -3px 6px rgba(204,90,0,.4),inset 0 3px 5px rgba(255,255,255,.7);
+    animation:bob 2.4s ease-in-out infinite;position:relative;}
+  .candy-logo::after{content:"";position:absolute;top:18%;left:24%;width:26%;height:20%;border-radius:50%;background:rgba(255,255,255,.85);}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-7px) rotate(6deg)}}
+  .brand h1{font-family:'Fredoka';font-weight:700;color:var(--ink);font-size:clamp(26px,5.4vw,38px);text-align:center;line-height:1;}
+  .brand p{font-family:'Fredoka';font-weight:600;color:#cf8aa0;font-size:clamp(12px,2.6vw,15px);letter-spacing:1px;}
+
+  .field{display:flex;flex-direction:column;gap:7px;}
+  .field>.q{font-family:'Fredoka';font-weight:600;color:#9a7da0;font-size:clamp(12px,1.6vw,15px);letter-spacing:.5px;padding-left:4px;}
+  /* segmented control */
+  .seg{display:flex;gap:5px;background:rgba(255,238,221,.7);border-radius:18px;padding:5px;}
+  .seg.cols-4{flex-wrap:wrap;}
+  .chip{
+    flex:1 1 0;min-width:0;border:none;cursor:pointer;background:transparent;
+    font-family:'Fredoka';font-weight:600;color:#a9929f;
+    font-size:clamp(14px,2.1vw,18px);padding:11px 8px;border-radius:14px;
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .15s,color .15s,box-shadow .15s;
+    line-height:1.1;
+  }
+  .seg.cols-4 .chip{flex:1 1 calc(50% - 3px);}
+  .chip small{display:block;font-size:.62em;font-weight:600;opacity:.8;margin-top:2px;font-family:'Nunito';}
+  .chip.sel{
+    background:linear-gradient(160deg,#fff4d2,#ffd870);color:#6b4a1c;
+    box-shadow:0 5px 12px rgba(230,160,40,.32),inset 0 1px 2px rgba(255,255,255,.8);
+    transform:translateY(-1px) scale(1.02);
+  }
+
+  .startbar{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:4px;}
+  .pool-note{font-family:'Nunito';font-weight:800;color:#b89; font-size:clamp(11.5px,1.5vw,13.5px);text-align:center;
+    background:rgba(255,255,255,.7);padding:7px 16px;border-radius:999px;}
+  .pool-note b{color:var(--t1-deep);}
+  .start-btn{
+    width:100%;font-family:'Fredoka';font-weight:700;font-size:clamp(20px,3.4vw,28px);color:#fff;
+    background:linear-gradient(180deg,#ff7596,var(--t1) 55%,var(--t1-deep));
+    border:none;cursor:pointer;padding:16px;border-radius:20px;
+    box-shadow:0 7px 0 var(--t1-deep),0 14px 22px rgba(230,49,95,.38),inset 0 3px 5px rgba(255,255,255,.5);
+    text-shadow:0 2px 3px rgba(0,0,0,.2);
+  }
+  .start-btn:active{transform:translateY(5px);box-shadow:0 2px 0 var(--t1-deep);}
+
+  /* ============ TUG BAR ============ */
+  .tugbar{position:relative;height:13vh;min-height:84px;display:flex;align-items:center;padding:0 clamp(16px,3vw,40px);gap:16px;z-index:5;flex:0 0 auto;}
+  .team-tag{font-family:'Fredoka';font-weight:700;font-size:clamp(16px,2.4vw,30px);flex:0 0 auto;}
+  .team-tag.left{color:var(--t1-deep);} .team-tag.right{color:var(--t2-deep);}
+  .track-wrap{flex:1;position:relative;height:30px;display:flex;align-items:center;}
+  .track{position:absolute;inset:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--t1) 0%,var(--t1-soft) 42%,var(--cream) 50%,var(--t2-soft) 58%,var(--t2) 100%);
+    box-shadow:inset 0 3px 6px rgba(0,0,0,.12),0 2px 0 rgba(255,255,255,.6);}
+  .center-notch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:4px;height:22px;border-radius:4px;background:rgba(58,43,58,.25);}
+  .marker{position:absolute;top:50%;left:50%;width:clamp(36px,4.2vw,52px);height:clamp(36px,4.2vw,52px);transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,#fff 0 14%,#ffd23f 38%,#ff9f1c 100%);
+    box-shadow:0 6px 14px rgba(255,140,20,.5),inset 0 -4px 8px rgba(204,90,0,.4),inset 0 4px 6px rgba(255,255,255,.7);
+    transition:left .45s cubic-bezier(.34,1.56,.64,1);z-index:2;}
+  .marker::after{content:"";position:absolute;top:18%;left:24%;width:26%;height:20%;border-radius:50%;background:rgba(255,255,255,.85);}
+  .menu-btn{position:absolute;right:10px;top:8px;z-index:6;font-family:'Fredoka';font-weight:600;font-size:13px;color:#a98;background:#fff;border:2px solid #f0dcc4;border-radius:12px;padding:5px 12px;cursor:pointer;box-shadow:0 2px 0 #f0dcc4;}
+
+  /* ============ ARENA (responsive, no overlap) ============ */
+  .arena{
+    flex:1;min-height:0;display:flex;flex-direction:column;position:relative;
+    background:linear-gradient(90deg,#ffe9ef 0 50%,#e6f2ff 50% 100%);
+  }
+  .arena::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:0;
+    border-left:3px dashed rgba(255,255,255,.85);transform:translateX(-50%);z-index:1;}
+
+  .word-zone{display:flex;justify-content:center;align-items:flex-start;padding:clamp(8px,1.6vh,18px) 10px 0;z-index:3;flex:0 0 auto;}
+  .stage{text-align:center;transform:rotate(-2deg);
+    background:linear-gradient(180deg,#fffdf8,#fff0dd);border-radius:26px;
+    padding:clamp(10px,1.6vh,18px) clamp(26px,5vw,56px);
+    box-shadow:0 10px 0 #f0c98a,0 18px 30px rgba(180,120,40,.3),inset 0 4px 8px rgba(255,255,255,.9);
+    border:4px solid #ffe6bc;}
+  .stage .eyebrow{font-family:'Fredoka';font-weight:600;font-size:clamp(11px,1.5vw,17px);color:#c98a3a;letter-spacing:2px;}
+  .stage .word{font-family:'Fredoka';font-weight:700;font-size:clamp(40px,6.5vw,92px);line-height:1;color:var(--ink);text-shadow:0 3px 0 #ffd98a;}
+  .stage .ko{font-family:'Nunito';font-weight:700;font-size:clamp(13px,1.7vw,21px);color:#9a7a5a;margin-top:1px;}
+
+  .teams{flex:1;min-height:0;display:flex;z-index:2;}
+  .side{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:clamp(10px,2vh,20px);padding:clamp(8px,2vh,22px) clamp(12px,2.5vw,40px);transition:filter .2s,opacity .2s;}
+  .side-label{font-family:'Fredoka';font-weight:700;font-size:clamp(15px,1.9vw,26px);}
+  .side.left .side-label{color:var(--t1-deep);} .side.right .side-label{color:var(--t2-deep);}
+  .opts{display:flex;flex-direction:column;gap:clamp(10px,1.9vh,20px);width:100%;max-width:400px;}
+  .opt{position:relative;border:none;cursor:pointer;font-family:'Fredoka';font-weight:600;
+    font-size:clamp(18px,2.7vw,38px);letter-spacing:.4px;color:#fff;padding:clamp(13px,2.3vh,24px) 10px;border-radius:20px;
+    text-shadow:0 2px 3px rgba(0,0,0,.22);transition:transform .08s,box-shadow .08s,filter .15s;
+    word-break:break-word;line-height:1.05;}
+  .side.left .opt{background:linear-gradient(180deg,#ff7596,var(--t1) 60%,var(--t1-deep));box-shadow:0 7px 0 var(--t1-deep),0 12px 18px rgba(230,49,95,.35),inset 0 3px 5px rgba(255,255,255,.55);}
+  .side.right .opt{background:linear-gradient(180deg,#73b6ff,var(--t2) 60%,var(--t2-deep));box-shadow:0 7px 0 var(--t2-deep),0 12px 18px rgba(37,118,230,.35),inset 0 3px 5px rgba(255,255,255,.55);}
+  .opt:active{transform:translateY(5px);}
+  .side.left .opt:active{box-shadow:0 2px 0 var(--t1-deep),inset 0 3px 5px rgba(255,255,255,.5);}
+  .side.right .opt:active{box-shadow:0 2px 0 var(--t2-deep),inset 0 3px 5px rgba(255,255,255,.5);}
+  .opt.wrong{animation:shake .4s;} .opt.correct{animation:pop .4s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1)}}
+  .side.locked{opacity:.5;filter:grayscale(.55);pointer-events:none;}
+
+  /* portrait / narrow: shrink the label so buttons get room */
+  @media (orientation:portrait){
+    .side-label{font-size:clamp(13px,3vw,18px);}
+    .stage .word{font-size:clamp(38px,11vw,72px);}
+  }
+
+  /* ============ WIN OVERLAY ============ */
+  .overlay{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;backdrop-filter:blur(3px);padding:20px;}
+  .overlay.show{display:flex;animation:fade .3s;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .overlay h1{font-family:'Fredoka';font-weight:700;color:#fff;font-size:clamp(44px,9vw,118px);text-shadow:0 6px 0 rgba(0,0,0,.18);text-align:center;}
+  .ov-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+  .ov-btn{font-family:'Fredoka';font-weight:600;font-size:clamp(17px,2.6vw,27px);color:var(--ink);background:#fff;border:none;cursor:pointer;padding:13px 36px;border-radius:999px;box-shadow:0 6px 0 rgba(0,0,0,.15),0 10px 20px rgba(0,0,0,.2);}
+  .ov-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.15);}
+  .confetti{position:fixed;width:12px;height:12px;z-index:25;pointer-events:none;border-radius:3px;}
+  @media (prefers-reduced-motion:reduce){.marker,.opt,.overlay,.opt.wrong,.opt.correct,.candy-logo{transition:none;animation:none;}}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div class="setup" id="setup">
+  <div class="panel">
+    <div class="brand">
+      <h1>Past Tense Tug&nbsp;of&nbsp;War</h1>
+      <p>불규칙 동사 줄다리기</p>
+    </div>
+
+    <div class="field">
+      <div class="q">무엇을 물을까?</div>
+      <div class="seg" data-group="mode">
+        <button class="chip sel" data-val="past">과거형<small>went · ate</small></button>
+        <button class="chip" data-val="pp">p.p.형<small>gone · eaten</small></button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="q">단계 구분</div>
+      <div class="seg" data-group="boundary">
+        <button class="chip sel" data-val="alpha">알파벳순<small>표 순서</small></button>
+        <button class="chip" data-val="diff">난이도순<small>빈출도 순</small></button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="q">단계</div>
+      <div class="seg cols-4" data-group="stage">
+        <button class="chip sel" data-val="1">1단계</button>
+        <button class="chip" data-val="2">2단계</button>
+        <button class="chip" data-val="3">3단계</button>
+        <button class="chip" data-val="4">4단계<small>전체</small></button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="q">게임 길이</div>
+      <div class="seg" data-group="len">
+        <button class="chip" data-val="4">짧게</button>
+        <button class="chip sel" data-val="6">보통</button>
+        <button class="chip" data-val="8">길게</button>
+      </div>
+    </div>
+
+    <div class="startbar">
+      <div class="pool-note" id="pool-note"></div>
+      <button class="start-btn" id="start-btn">게임 시작</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game" class="hidden">
+  <div class="tugbar">
+    <span class="team-tag left">Team 1</span>
+    <div class="track-wrap"><div class="track"></div><div class="center-notch"></div><div class="marker" id="marker"></div></div>
+    <span class="team-tag right">Team 2</span>
+    <button class="menu-btn" id="menu-btn">메뉴</button>
+  </div>
+  <div class="arena">
+    <div class="word-zone">
+      <div class="stage">
+        <div class="eyebrow" id="eyebrow">PAST TENSE?</div>
+        <div class="word" id="word">go</div>
+        <div class="ko" id="ko">가다</div>
+      </div>
+    </div>
+    <div class="teams">
+      <div class="side left" id="side-left"><div class="side-label">Team 1</div><div class="opts" id="opts-left"></div></div>
+      <div class="side right" id="side-right"><div class="side-label">Team 2</div><div class="opts" id="opts-right"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <h1 id="win-text">Team 1 wins!</h1>
+  <div class="ov-btns">
+    <button class="ov-btn" id="again-btn">다시 하기</button>
+    <button class="ov-btn" id="overlay-menu">메뉴로</button>
+  </div>
+</div>
+
+<script>
+/* [base, korean, past, pp, difficultyTier(1-4)] — table order = alphabetical */
+const VERBS = [
+["be","이다/있다","was/were","been",1],["beat","치다","beat","beaten",3],["become","-이 되다","became","become",2],
+["begin","시작하다","began","begun",2],["bend","구부리다","bent","bent",3],["bet","내기하다","bet","bet",3],
+["bite","물다","bit","bitten",3],["blow","불다","blew","blown",3],["break","깨뜨리다","broke","broken",2],
+["bring","가져오다","brought","brought",2],["broadcast","방송하다","broadcast","broadcast",4],["build","세우다","built","built",2],
+["burst","터뜨리다","burst","burst",4],["buy","사다","bought","bought",1],["catch","따라잡다","caught","caught",2],
+["choose","선택하다","chose","chosen",2],["come","오다","came","come",1],["cost","비용이 들다","cost","cost",3],
+["creep","기어가다","crept","crept",4],["cut","자르다","cut","cut",2],["deal","분배하다","dealt","dealt",3],
+["dig","파다","dug","dug",3],["do","하다","did","done",1],["draw","그리다","drew","drawn",2],
+["drink","마시다","drank","drunk",2],["drive","운전하다","drove","driven",2],["eat","먹다","ate","eaten",1],
+["fall","떨어지다","fell","fallen",2],["feed","먹이다","fed","fed",3],["feel","느끼다","felt","felt",1],
+["fight","싸우다","fought","fought",2],["find","찾아내다","found","found",1],["fit","-에 맞다","fit","fit",4],
+["flee","달아나다","fled","fled",4],["fly","날다","flew","flown",2],["forbid","금하다","forbade","forbidden",4],
+["forget","잊다","forgot","forgotten",2],["forgive","용서하다","forgave","forgiven",3],["freeze","얼다","froze","frozen",3],
+["get","얻다","got","got",1],["give","주다","gave","given",1],["go","가다","went","gone",1],
+["grow","자라다","grew","grown",2],["hang","걸다","hung","hung",3],["have","가지다","had","had",1],
+["hear","듣다","heard","heard",1],["hide","숨기다","hid","hidden",2],["hit","때리다","hit","hit",2],
+["hold","갖고 있다","held","held",2],["hurt","상처 내다","hurt","hurt",2],["keep","계속하다","kept","kept",1],
+["kneel","무릎을 꿇다","knelt","knelt",4],["know","알다","knew","known",1],["lay","놓다/낳다","laid","laid",3],
+["lead","이끌다","led","led",2],["leave","떠나다","left","left",1],["lend","빌려주다","lent","lent",3],
+["let","-시키다","let","let",1],["lie","눕다","lay","lain",3],["light","불을 켜다","lit","lit",3],
+["lose","잃다","lost","lost",1],["make","만들다","made","made",1],["mean","의미하다","meant","meant",2],
+["meet","만나다","met","met",1],["pay","지불하다","paid","paid",1],["put","놓다","put","put",1],
+["quit","그만두다","quit","quit",3],["read","읽다","read","read",1],["ride","타다","rode","ridden",2],
+["ring","울리다","rang","rung",3],["rise","오르다","rose","risen",2],["run","뛰다","ran","run",1],
+["say","말하다","said","said",1],["see","보다","saw","seen",1],["seek","찾다","sought","sought",3],
+["sell","팔다","sold","sold",1],["send","보내다","sent","sent",1],["set","두다","set","set",2],
+["sew","꿰매다","sewed","sewn",4],["shake","흔들다","shook","shaken",2],["shoot","쏘다","shot","shot",2],
+["show","보이다","showed","shown",1],["shrink","줄어들다","shrank","shrunk",4],["shut","닫다","shut","shut",3],
+["sing","노래하다","sang","sung",2],["sink","가라앉다","sank","sunk",3],["sit","앉다","sat","sat",1],
+["sleep","잠자다","slept","slept",1],["slide","미끄러지다","slid","slid",3],["speak","말하다","spoke","spoken",1],
+["spend","소비하다","spent","spent",2],["spit","뱉다","spat","spat",4],["split","쪼개다","split","split",4],
+["spread","펴다","spread","spread",3],["spring","튀다","sprang","sprung",4],["stand","서다","stood","stood",1],
+["steal","훔치다","stole","stolen",2],["stick","들러붙다","stuck","stuck",3],["sting","찌르다","stung","stung",4],
+["strike","치다","struck","struck",3],["swear","선서하다","swore","sworn",4],["sweep","휩쓸다","swept","swept",3],
+["swim","헤엄치다","swam","swum",2],["swing","흔들리다","swung","swung",3],["take","취하다","took","taken",1],
+["teach","가르치다","taught","taught",1],["tear","찢다","tore","torn",3],["tell","말하다","told","told",1],
+["think","생각하다","thought","thought",1],["throw","던지다","threw","thrown",2],["understand","이해하다","understood","understood",1],
+["wake","깨다","woke","woken",2],["wear","입다","wore","worn",2],["weep","울다","wept","wept",4],
+["win","이기다","won","won",1],["write","쓰다","wrote","written",1]
+];
+const STAGE_CUTS = [39,72,104,116]; /* freeze, run, swing, write */
+
+let cfg = {mode:'past', boundary:'alpha', stage:1, win:6};
+
+function cleanTok(s){return s.split('/')[0].split('(')[0].trim();}
+function isCVC(w){return /[^aeiou][aeiou][^aeiouwxy]$/.test(w);}
+function regEd(w,dbl){
+  if(/e$/.test(w)) return w+'d';
+  if(/[^aeiou]y$/.test(w)) return w.slice(0,-1)+'ied';
+  if(dbl && isCVC(w)) return w+w.slice(-1)+'ed';
+  return w+'ed';
+}
+function isThreeForm(v){return cleanTok(v[2])!==cleanTok(v[3]);}
+
+function buildPool(){
+  let list = (cfg.boundary==='alpha')
+    ? VERBS.slice(0, STAGE_CUTS[cfg.stage-1])
+    : VERBS.filter(v=>v[4]<=cfg.stage);
+  if(cfg.mode==='pp') list = list.filter(isThreeForm);
+  return list;
+}
+function buildOptions(v){
+  const base=v[0];
+  const answer = cfg.mode==='past'? v[2] : v[3];
+  const other  = cfg.mode==='past'? v[3] : v[2];
+  const cands=[]; const add=w=>{if(w&&w!==answer&&!cands.includes(w))cands.push(w);};
+  add(cleanTok(other));
+  add(regEd(base,false));
+  add(base);
+  add(regEd(base,true));
+  add(regEd(cleanTok(answer),false));
+  add(base+'t');
+  const picks=shuffle(cands).slice(0,2);
+  let n=2; while(picks.length<2){const f=base+'e'.repeat(n);if(!picks.includes(f)&&f!==answer)picks.push(f);n++;}
+  return shuffle([answer,...picks]);
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---- setup ---- */
+document.querySelectorAll('.seg').forEach(grp=>{
+  grp.addEventListener('click',e=>{
+    const b=e.target.closest('.chip'); if(!b)return;
+    grp.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+    b.classList.add('sel');
+    const g=grp.dataset.group,val=b.dataset.val;
+    if(g==='mode')cfg.mode=val; if(g==='boundary')cfg.boundary=val;
+    if(g==='stage')cfg.stage=+val; if(g==='len')cfg.win=+val;
+    updateNote();
+  });
+});
+function updateNote(){
+  const n=buildPool().length;
+  const modeTxt=cfg.mode==='past'?'과거형':'p.p.형(3단 변화만)';
+  document.getElementById('pool-note').innerHTML=`출제 단어 <b>${n}개</b> · ${modeTxt} · 먼저 ${cfg.win}칸 앞서면 승리`;
+}
+updateNote();
+document.getElementById('start-btn').onclick=startGame;
+
+/* ---- game ---- */
+const marker=document.getElementById('marker');
+const wordEl=document.getElementById('word'),koEl=document.getElementById('ko'),eyebrow=document.getElementById('eyebrow');
+const optsLeft=document.getElementById('opts-left'),optsRight=document.getElementById('opts-right');
+const sideLeft=document.getElementById('side-left'),sideRight=document.getElementById('side-right');
+const overlay=document.getElementById('overlay'),winText=document.getElementById('win-text');
+const setupEl=document.getElementById('setup'),gameEl=document.getElementById('game');
+
+let pool=[],queue=[],position=0,current=null,resolving=false;
+const locked={left:false,right:false};
+
+function startGame(){
+  pool=buildPool();position=0;resolving=false;placeMarker();
+  eyebrow.textContent=cfg.mode==='past'?'PAST TENSE?':'PAST PARTICIPLE?';
+  setupEl.classList.add('hidden');gameEl.classList.remove('hidden');overlay.classList.remove('show');
+  refillQueue();nextQuestion();
+}
+function refillQueue(){queue=shuffle(pool);if(current&&queue.length>1&&queue[0][0]===current.base){[queue[0],queue[1]]=[queue[1],queue[0]];}}
+function nextQuestion(){
+  if(queue.length===0)refillQueue();
+  const v=queue.shift();
+  current={base:v[0],ko:v[1],answer:cfg.mode==='past'?v[2]:v[3],options:buildOptions(v)};
+  render();
+}
+function render(){
+  wordEl.textContent=current.base;koEl.textContent=current.ko;
+  for(const [c,side] of [[optsLeft,'left'],[optsRight,'right']]){
+    c.innerHTML='';
+    current.options.forEach(opt=>{const b=document.createElement('button');b.className='opt';b.textContent=opt;b.onclick=()=>choose(side,opt,b);c.appendChild(b);});
+  }
+  unlock('left');unlock('right');
+}
+function lock(side){locked[side]=true;(side==='left'?sideLeft:sideRight).classList.add('locked');setTimeout(()=>unlock(side),1500);}
+function unlock(side){locked[side]=false;(side==='left'?sideLeft:sideRight).classList.remove('locked');}
+function choose(side,opt,btn){
+  if(locked[side]||resolving)return;
+  if(opt===current.answer){
+    resolving=true;btn.classList.add('correct');burst(side);
+    position+=(side==='left'?-1:+1);placeMarker();
+    if(position<=-cfg.win)return win(1);
+    if(position>=cfg.win)return win(2);
+    setTimeout(()=>{resolving=false;nextQuestion();},420);
+  }else{btn.classList.add('wrong');setTimeout(()=>btn.classList.remove('wrong'),400);lock(side);}
+}
+function placeMarker(){marker.style.left=(50+position*(50/cfg.win))+'%';}
+function win(team){
+  winText.textContent=`Team ${team} wins!`;
+  overlay.style.background=team===1?'linear-gradient(160deg,rgba(255,82,126,.92),rgba(230,49,95,.94))':'linear-gradient(160deg,rgba(74,160,255,.92),rgba(37,118,230,.94))';
+  overlay.classList.add('show');bigBurst(team);
+}
+function makeConfetti(x,y,colors,count){
+  for(let i=0;i<count;i++){
+    const c=document.createElement('div');c.className='confetti';c.style.background=colors[i%colors.length];
+    c.style.left=x+'px';c.style.top=y+'px';document.body.appendChild(c);
+    const ang=Math.random()*Math.PI*2,sp=4+Math.random()*7;let vx=Math.cos(ang)*sp,vy=Math.sin(ang)*sp-6,px=x,py=y,life=0;
+    (function fall(){life++;vy+=0.4;px+=vx;py+=vy;c.style.transform=`translate(${px-x}px,${py-y}px) rotate(${life*18}deg)`;c.style.opacity=Math.max(0,1-life/55);life<55?requestAnimationFrame(fall):c.remove();})();
+  }
+}
+function burst(side){const r=(side==='left'?sideLeft:sideRight).getBoundingClientRect();const cols=side==='left'?['#ff527e','#ffd23f','#ff9f1c','#fff']:['#4aa0ff','#ffd23f','#73b6ff','#fff'];makeConfetti(r.left+r.width/2,r.top+r.height*0.4,cols,16);}
+function bigBurst(team){const cols=team===1?['#fff','#ffd23f','#ff9f1c']:['#fff','#ffd23f','#73b6ff'];for(let k=0;k<4;k++)setTimeout(()=>makeConfetti(innerWidth*(0.2+Math.random()*0.6),innerHeight*0.3,cols,22),k*180);}
+document.addEventListener('keydown',e=>{
+  if(gameEl.classList.contains('hidden'))return;
+  const map={a:[0,'left'],s:[1,'left'],d:[2,'left'],j:[0,'right'],k:[1,'right'],l:[2,'right']};
+  const m=map[e.key.toLowerCase()];if(!m)return;
+  const btn=(m[1]==='left'?optsLeft:optsRight).children[m[0]];if(btn)btn.click();
+});
+function toMenu(){overlay.classList.remove('show');gameEl.classList.add('hidden');setupEl.classList.remove('hidden');updateNote();}
+document.getElementById('again-btn').onclick=()=>{overlay.classList.remove('show');startGame();};
+document.getElementById('overlay-menu').onclick=toMenu;
+document.getElementById('menu-btn').onclick=toMenu;
+</script>
+</body>
+</html>
